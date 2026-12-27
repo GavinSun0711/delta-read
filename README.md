@@ -21,15 +21,28 @@ Delta Read is a **local Windows plugin for OpenAI Codex**. It cuts down the text
 
 ## How many tokens does it save?
 
-Each cell shows **tool output tokens** before and after Delta, followed by the percentage saved. We counted the same text with each model family's tokenizer.
+**Five reads with a one-line edit and revert saved 76.4–76.7% of tool output tokens.** For GPT-5, that’s 3,185 tokens down to 747, saving 2,438. Mixed logs showed a wider spread of 42.1–57.3%.
 
-| Model | Five reads with a one-line edit and revert | 100 identical warnings + one error |
-| --- | ---: | ---: |
-| GPT-6.3 Astra | 3,185 → 747 (**76.5%**) | 807 → 26 (**96.8%**) |
-| GPT-5 | 3,185 → 747 (**76.5%**) | 807 → 26 (**96.8%**) |
-| DeepSeek V3 | 3,375 → 785 (**76.7%**) | 907 → 27 (**97.0%**) |
+We tokenized the same outputs locally for each model. Models in a family with matching percentages share a row. [All 176 raw counts](model-results.csv)
 
-[OpenAI’s tokenizer](https://developers.openai.com/api/docs/tokenizer) groups GPT-6.x and GPT-5.x together. Both rows use `o200k_base`. The DeepSeek row uses the [official V3 tokenizer](https://huggingface.co/deepseek-ai/DeepSeek-V3/blob/main/tokenizer.json) offline. [See the samples and reproduce the counts](#benchmarks).
+| Model | Edit & revert | Edit each time | Chinese code | Repeated warnings | Mixed logs |
+| :-- | --: | --: | --: | --: | --: |
+| GPT-6.3 Astra / GPT-5 / GPT-OSS 120B | 76.5% | 74.6% | 77.1% | 96.8% | 51.8% |
+| Gemini 3.5 Flash / 3.1 Pro Preview | 76.7% | 74.7% | 76.9% | 96.5% | 43.0% |
+| Gemini 2.5 Pro / Flash | 76.7% | 74.7% | 76.9% | 96.5% | 43.0% |
+| DeepSeek V4.1 Flash / V4 Pro / V3.2 / V3 / R1 | 76.7% | 74.9% | 76.9% | 97.0% | 53.2% |
+| Qwen3.6 35B-A3B / Qwen3.5 27B | 76.6% | 74.6% | 76.9% | 96.5% | 42.1% |
+| Qwen3 32B / Coder 30B-A3B / Coder Next | 76.4% | 74.2% | 77.1% | 96.7% | 53.7% |
+| GLM 5.2 / 5.1 / 5 / 4.7 | 76.5% | 74.5% | 76.8% | 96.8% | 51.8% |
+| Kimi K2.5 | 76.5% | 74.6% | 76.9% | 96.8% | 48.1% |
+| MiniMax M3 MXFP8 / M2.5 | 76.5% | 74.6% | 76.8% | 96.8% | 45.7% |
+| Devstral Small 2 24B | 76.5% | 74.5% | 77.3% | 96.7% | 57.3% |
+
+The first three columns cover five reads each, including the initial full file. We edit and restore a Rust constant, change it on each subsequent read, then run a separate test editing Python with Chinese identifiers and comments. Repeated warnings use 100 identical lines and one new error. Mixed logs use 20 batches of five identical warnings and a numbered completion line.
+
+Delta returned the full text (0% saved) on first reads, edits spanning both ends of a file, and logs with 100 distinct lines.
+
+[OpenAI’s tokenizer](https://developers.openai.com/api/docs/tokenizer) groups GPT-6.x and GPT-5.x together. Both use `o200k_base` here. Gemini follows the [Google SDK local mapping](https://github.com/googleapis/python-genai/blob/v3.12.0/google/genai/_local_tokenizer_loader.py). [Pinned vocabularies and fixtures](model_benchmark.py)
 
 ## What does Codex see after an edit?
 
@@ -88,14 +101,13 @@ The five reads use [main.rs](src/main.rs) twice, change one constant, read the e
 <details>
 <summary>Reproduce the tests</summary>
 
-Run these commands in the source checkout with Rust 1.89+ and Python 3.10+. The optional last command compares Delta with RTK 1.4.0 on PATH.
+Use Rust 1.89+ and Python 3.10+ in the source checkout. The first run downloads vocabularies. The optional last command compares Delta with RTK 1.4.0 on PATH.
 
 ```powershell
 cargo build --release --locked
 python test_delta.py -v
-python -m pip install tiktoken==0.14.0 tokenizers==0.22.2
-Invoke-WebRequest https://huggingface.co/deepseek-ai/DeepSeek-V3/resolve/main/tokenizer.json -OutFile target/deepseek-v3.json
-python benchmark.py --deepseek target/deepseek-v3.json
+python -m pip install tiktoken==0.14.0 tokenizers==0.22.2 sentencepiece==0.2.3
+python model_benchmark.py
 python benchmark.py (Get-Command rtk.exe).Source
 ```
 

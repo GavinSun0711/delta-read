@@ -1,0 +1,177 @@
+tokenizer,case,original,delta,saved_percent
+o200k_base,first.rs,637,637,0.0
+o200k_base,edits.rs,3185,747,76.5
+o200k_base,every.rs,3185,809,74.6
+o200k_base,spread.rs,1285,1285,0.0
+o200k_base,chinese.py,6000,1372,77.1
+o200k_base,retry.log,807,26,96.8
+o200k_base,mixed.log,1120,540,51.8
+o200k_base,unique.log,600,600,0.0
+Gemini 2.5 Pro / Flash,first.rs,756,756,0.0
+Gemini 2.5 Pro / Flash,edits.rs,3780,882,76.7
+Gemini 2.5 Pro / Flash,every.rs,3780,956,74.7
+Gemini 2.5 Pro / Flash,spread.rs,1518,1518,0.0
+Gemini 2.5 Pro / Flash,chinese.py,5850,1350,76.9
+Gemini 2.5 Pro / Flash,retry.log,807,28,96.5
+Gemini 2.5 Pro / Flash,mixed.log,930,530,43.0
+Gemini 2.5 Pro / Flash,unique.log,690,690,0.0
+Kimi K2.5,first.rs,636,636,0.0
+Kimi K2.5,edits.rs,3180,746,76.5
+Kimi K2.5,every.rs,3180,808,74.6
+Kimi K2.5,spread.rs,1283,1283,0.0
+Kimi K2.5,chinese.py,5100,1180,76.9
+Kimi K2.5,retry.log,807,26,96.8
+Kimi K2.5,mixed.log,1040,540,48.1
+Kimi K2.5,unique.log,600,600,0.0
+MiniMax-M2.5,first.rs,637,637,0.0
+MiniMax-M2.5,edits.rs,3185,747,76.5
+MiniMax-M2.5,every.rs,3185,809,74.6
+MiniMax-M2.5,spread.rs,1285,1285,0.0
+MiniMax-M2.5,chinese.py,4800,1116,76.8
+MiniMax-M2.5,retry.log,807,26,96.8
+MiniMax-M2.5,mixed.log,920,500,45.7
+MiniMax-M2.5,unique.log,600,600,0.0
+MiniMax-M3-MXFP8,first.rs,637,637,0.0
+MiniMax-M3-MXFP8,edits.rs,3185,747,76.5
+MiniMax-M3-MXFP8,every.rs,3185,809,74.6
+MiniMax-M3-MXFP8,spread.rs,1285,1285,0.0
+MiniMax-M3-MXFP8,chinese.py,4800,1116,76.8
+MiniMax-M3-MXFP8,retry.log,807,26,96.8
+MiniMax-M3-MXFP8,mixed.log,920,500,45.7
+MiniMax-M3-MXFP8,unique.log,600,600,0.0
+Qwen3-32B,first.rs,640,640,0.0
+Qwen3-32B,edits.rs,3200,756,76.4
+Qwen3-32B,every.rs,3200,824,74.2
+Qwen3-32B,spread.rs,1291,1291,0.0
+Qwen3-32B,chinese.py,6150,1410,77.1
+Qwen3-32B,retry.log,807,27,96.7
+Qwen3-32B,mixed.log,1230,570,53.7
+Qwen3-32B,unique.log,690,690,0.0
+Qwen3-Coder-30B-A3B-Instruct,first.rs,640,640,0.0
+Qwen3-Coder-30B-A3B-Instruct,edits.rs,3200,756,76.4
+Qwen3-Coder-30B-A3B-Instruct,every.rs,3200,824,74.2
+Qwen3-Coder-30B-A3B-Instruct,spread.rs,1291,1291,0.0
+Qwen3-Coder-30B-A3B-Instruct,chinese.py,6150,1410,77.1
+Qwen3-Coder-30B-A3B-Instruct,retry.log,807,27,96.7
+Qwen3-Coder-30B-A3B-Instruct,mixed.log,1230,570,53.7
+Qwen3-Coder-30B-A3B-Instruct,unique.log,690,690,0.0
+Qwen3-Coder-Next,first.rs,640,640,0.0
+Qwen3-Coder-Next,edits.rs,3200,756,76.4
+Qwen3-Coder-Next,every.rs,3200,824,74.2
+Qwen3-Coder-Next,spread.rs,1291,1291,0.0
+Qwen3-Coder-Next,chinese.py,6150,1410,77.1
+Qwen3-Coder-Next,retry.log,807,27,96.7
+Qwen3-Coder-Next,mixed.log,1230,570,53.7
+Qwen3-Coder-Next,unique.log,690,690,0.0
+Qwen3.5-27B,first.rs,712,712,0.0
+Qwen3.5-27B,edits.rs,3560,834,76.6
+Qwen3.5-27B,every.rs,3560,904,74.6
+Qwen3.5-27B,spread.rs,1430,1430,0.0
+Qwen3.5-27B,chinese.py,5850,1350,76.9
+Qwen3.5-27B,retry.log,807,28,96.5
+Qwen3.5-27B,mixed.log,950,550,42.1
+Qwen3.5-27B,unique.log,690,690,0.0
+Qwen3.6-35B-A3B,first.rs,712,712,0.0
+Qwen3.6-35B-A3B,edits.rs,3560,834,76.6
+Qwen3.6-35B-A3B,every.rs,3560,904,74.6
+Qwen3.6-35B-A3B,spread.rs,1430,1430,0.0
+Qwen3.6-35B-A3B,chinese.py,5850,1350,76.9
+Qwen3.6-35B-A3B,retry.log,807,28,96.5
+Qwen3.6-35B-A3B,mixed.log,950,550,42.1
+Qwen3.6-35B-A3B,unique.log,690,690,0.0
+DeepSeek-R1,first.rs,675,675,0.0
+DeepSeek-R1,edits.rs,3375,785,76.7
+DeepSeek-R1,every.rs,3375,847,74.9
+DeepSeek-R1,spread.rs,1359,1359,0.0
+DeepSeek-R1,chinese.py,5100,1180,76.9
+DeepSeek-R1,retry.log,907,27,97.0
+DeepSeek-R1,mixed.log,1240,580,53.2
+DeepSeek-R1,unique.log,600,600,0.0
+DeepSeek-V3,first.rs,675,675,0.0
+DeepSeek-V3,edits.rs,3375,785,76.7
+DeepSeek-V3,every.rs,3375,847,74.9
+DeepSeek-V3,spread.rs,1359,1359,0.0
+DeepSeek-V3,chinese.py,5100,1180,76.9
+DeepSeek-V3,retry.log,907,27,97.0
+DeepSeek-V3,mixed.log,1240,580,53.2
+DeepSeek-V3,unique.log,600,600,0.0
+DeepSeek-V3.2,first.rs,675,675,0.0
+DeepSeek-V3.2,edits.rs,3375,785,76.7
+DeepSeek-V3.2,every.rs,3375,847,74.9
+DeepSeek-V3.2,spread.rs,1359,1359,0.0
+DeepSeek-V3.2,chinese.py,5100,1180,76.9
+DeepSeek-V3.2,retry.log,907,27,97.0
+DeepSeek-V3.2,mixed.log,1240,580,53.2
+DeepSeek-V3.2,unique.log,600,600,0.0
+DeepSeek-V4-Pro,first.rs,675,675,0.0
+DeepSeek-V4-Pro,edits.rs,3375,785,76.7
+DeepSeek-V4-Pro,every.rs,3375,847,74.9
+DeepSeek-V4-Pro,spread.rs,1359,1359,0.0
+DeepSeek-V4-Pro,chinese.py,5100,1180,76.9
+DeepSeek-V4-Pro,retry.log,907,27,97.0
+DeepSeek-V4-Pro,mixed.log,1240,580,53.2
+DeepSeek-V4-Pro,unique.log,600,600,0.0
+DeepSeek-V4.1-Flash,first.rs,675,675,0.0
+DeepSeek-V4.1-Flash,edits.rs,3375,785,76.7
+DeepSeek-V4.1-Flash,every.rs,3375,847,74.9
+DeepSeek-V4.1-Flash,spread.rs,1359,1359,0.0
+DeepSeek-V4.1-Flash,chinese.py,5100,1180,76.9
+DeepSeek-V4.1-Flash,retry.log,907,27,97.0
+DeepSeek-V4.1-Flash,mixed.log,1240,580,53.2
+DeepSeek-V4.1-Flash,unique.log,600,600,0.0
+Gemini 3.5 Flash / 3.1 Pro Preview,first.rs,756,756,0.0
+Gemini 3.5 Flash / 3.1 Pro Preview,edits.rs,3780,882,76.7
+Gemini 3.5 Flash / 3.1 Pro Preview,every.rs,3780,956,74.7
+Gemini 3.5 Flash / 3.1 Pro Preview,spread.rs,1518,1518,0.0
+Gemini 3.5 Flash / 3.1 Pro Preview,chinese.py,5850,1350,76.9
+Gemini 3.5 Flash / 3.1 Pro Preview,retry.log,807,28,96.5
+Gemini 3.5 Flash / 3.1 Pro Preview,mixed.log,930,530,43.0
+Gemini 3.5 Flash / 3.1 Pro Preview,unique.log,690,690,0.0
+Devstral-Small-2-24B-Instruct-2512,first.rs,666,666,0.0
+Devstral-Small-2-24B-Instruct-2512,edits.rs,3330,782,76.5
+Devstral-Small-2-24B-Instruct-2512,every.rs,3330,850,74.5
+Devstral-Small-2-24B-Instruct-2512,spread.rs,1341,1341,0.0
+Devstral-Small-2-24B-Instruct-2512,chinese.py,7350,1666,77.3
+Devstral-Small-2-24B-Instruct-2512,retry.log,807,27,96.7
+Devstral-Small-2-24B-Instruct-2512,mixed.log,1430,610,57.3
+Devstral-Small-2-24B-Instruct-2512,unique.log,690,690,0.0
+gpt-oss-120b,first.rs,637,637,0.0
+gpt-oss-120b,edits.rs,3185,747,76.5
+gpt-oss-120b,every.rs,3185,809,74.6
+gpt-oss-120b,spread.rs,1285,1285,0.0
+gpt-oss-120b,chinese.py,6000,1372,77.1
+gpt-oss-120b,retry.log,807,26,96.8
+gpt-oss-120b,mixed.log,1120,540,51.8
+gpt-oss-120b,unique.log,600,600,0.0
+GLM-4.7,first.rs,635,635,0.0
+GLM-4.7,edits.rs,3175,747,76.5
+GLM-4.7,every.rs,3175,811,74.5
+GLM-4.7,spread.rs,1281,1281,0.0
+GLM-4.7,chinese.py,4800,1116,76.8
+GLM-4.7,retry.log,807,26,96.8
+GLM-4.7,mixed.log,1120,540,51.8
+GLM-4.7,unique.log,600,600,0.0
+GLM-5,first.rs,635,635,0.0
+GLM-5,edits.rs,3175,747,76.5
+GLM-5,every.rs,3175,811,74.5
+GLM-5,spread.rs,1281,1281,0.0
+GLM-5,chinese.py,4800,1116,76.8
+GLM-5,retry.log,807,26,96.8
+GLM-5,mixed.log,1120,540,51.8
+GLM-5,unique.log,600,600,0.0
+GLM-5.1,first.rs,635,635,0.0
+GLM-5.1,edits.rs,3175,747,76.5
+GLM-5.1,every.rs,3175,811,74.5
+GLM-5.1,spread.rs,1281,1281,0.0
+GLM-5.1,chinese.py,4800,1116,76.8
+GLM-5.1,retry.log,807,26,96.8
+GLM-5.1,mixed.log,1120,540,51.8
+GLM-5.1,unique.log,600,600,0.0
+GLM-5.2,first.rs,635,635,0.0
+GLM-5.2,edits.rs,3175,747,76.5
+GLM-5.2,every.rs,3175,811,74.5
+GLM-5.2,spread.rs,1281,1281,0.0
+GLM-5.2,chinese.py,4800,1116,76.8
+GLM-5.2,retry.log,807,26,96.8
+GLM-5.2,mixed.log,1120,540,51.8
+GLM-5.2,unique.log,600,600,0.0

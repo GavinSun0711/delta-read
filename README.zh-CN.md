@@ -21,15 +21,28 @@ Delta Read 是给 **Windows 上用 Codex 写代码、调 Bug 的人**做的本�
 
 ## 能省多少 Token？
 
-下表按各模型的分词器统计**工具返回给模型的文本**。每格依次是原始 Token 数、使用 Delta 后的 Token 数和节省比例。
+**五次读改同一份代码，工具输出减少 76.4%–76.7%。** 以 GPT‑5 为例，原文共 3,185 个 Token，Delta 返回 747 个，省下 2,438 个。混合日志的结果差异更大，节省幅度为 42.1%–57.3%。
 
-| 模型 | 同一文件读 5 次，期间修改并恢复一行 | 100 条相同警告 + 1 条新错误 |
-| --- | ---: | ---: |
-| GPT-6.3 Astra | 3,185 → 747（**76.5%**） | 807 → 26（**96.8%**） |
-| GPT-5 | 3,185 → 747（**76.5%**） | 807 → 26（**96.8%**） |
-| DeepSeek V3 | 3,375 → 785（**76.7%**） | 907 → 27（**97.0%**） |
+下表用各模型的本地分词器统计同一批工具输出。百分比相同的同系列模型合并展示。 [查看 176 条原始计数](model-results.csv)
 
-GPT-6.x 和 GPT-5.x 在 [OpenAI 分词工具](https://developers.openai.com/api/docs/tokenizer) 中属于同一组，这里统一用 `o200k_base` 计数。DeepSeek 一行使用 [DeepSeek V3 官方分词器](https://huggingface.co/deepseek-ai/DeepSeek-V3/blob/main/tokenizer.json) 对相同文本离线计数。[查看样本和复测步骤](#对照测试)
+| 模型 | 读改 5 次 | 每次都改 | 中文代码 | 重复警告 | 混合日志 |
+| :-- | --: | --: | --: | --: | --: |
+| GPT-6.3 Astra / GPT-5 / GPT-OSS 120B | 76.5% | 74.6% | 77.1% | 96.8% | 51.8% |
+| Gemini 3.5 Flash / 3.1 Pro Preview | 76.7% | 74.7% | 76.9% | 96.5% | 43.0% |
+| Gemini 2.5 Pro / Flash | 76.7% | 74.7% | 76.9% | 96.5% | 43.0% |
+| DeepSeek V4.1 Flash / V4 Pro / V3.2 / V3 / R1 | 76.7% | 74.9% | 76.9% | 97.0% | 53.2% |
+| Qwen3.6 35B-A3B / Qwen3.5 27B | 76.6% | 74.6% | 76.9% | 96.5% | 42.1% |
+| Qwen3 32B / Coder 30B-A3B / Coder Next | 76.4% | 74.2% | 77.1% | 96.7% | 53.7% |
+| GLM 5.2 / 5.1 / 5 / 4.7 | 76.5% | 74.5% | 76.8% | 96.8% | 51.8% |
+| Kimi K2.5 | 76.5% | 74.6% | 76.9% | 96.8% | 48.1% |
+| MiniMax M3 MXFP8 / M2.5 | 76.5% | 74.6% | 76.8% | 96.8% | 45.7% |
+| Devstral Small 2 24B | 76.5% | 74.5% | 77.3% | 96.7% | 57.3% |
+
+**场景怎么选？** 前三列分别是 Rust 文件局部修改并恢复、连续改同一个常量、连续改中文 Python 脚本。每组读取五次，含首次全文。重复警告是 100 条相同警告加一条新错误。混合日志包含 20 批任务，每批有 5 条相同警告和一条带编号的完成记录。
+
+首次读取、修改横跨文件首尾、100 行日志各不相同这三组测试中，Delta 都保留了全文，节省率为 0%。
+
+[OpenAI 分词工具](https://developers.openai.com/api/docs/tokenizer) 将 GPT-6.x 与 GPT-5.x 归为同一组，这里使用 `o200k_base`。Gemini 使用 [Google SDK 的本地映射](https://github.com/googleapis/python-genai/blob/v3.12.0/google/genai/_local_tokenizer_loader.py)。[查看分词器版本与测试样本](model_benchmark.py)
 
 ## 改一行代码，Codex 会看到什么？
 
@@ -88,14 +101,13 @@ codex plugin add delta-read@delta-local
 <details>
 <summary>复现测试</summary>
 
-在源码目录中使用 Rust 1.89+ 和 Python 3.10+。先运行双分词器测试。最后一条命令可选，用于和已加入 PATH 的 RTK 1.4.0 对比。
+在源码目录中使用 Rust 1.89+ 和 Python 3.10+。首次运行会下载词表，之后可离线复测。最后一条命令可选，用于和已加入 PATH 的 RTK 1.4.0 对比。
 
 ```powershell
 cargo build --release --locked
 python test_delta.py -v
-python -m pip install tiktoken==0.14.0 tokenizers==0.22.2
-Invoke-WebRequest https://huggingface.co/deepseek-ai/DeepSeek-V3/resolve/main/tokenizer.json -OutFile target/deepseek-v3.json
-python benchmark.py --deepseek target/deepseek-v3.json
+python -m pip install tiktoken==0.14.0 tokenizers==0.22.2 sentencepiece==0.2.3
+python model_benchmark.py
 python benchmark.py (Get-Command rtk.exe).Source
 ```
 
