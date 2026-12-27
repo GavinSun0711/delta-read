@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "PreToolUse": [{
+      "matcher": "^Bash$",
+      "hooks": [{
+        "type": "command",
+        "command": "\"${PLUGIN_ROOT}/delta-read\" hook",
+        "commandWindows": "\"${PLUGIN_ROOT}/delta-read.exe\" hook",
+        "timeout": 3
+      }]
+    }],
+    "SessionStart": [{
+      "hooks": [{
+        "type": "command",
+        "command": "\"${PLUGIN_ROOT}/delta-read\" reset",
+        "commandWindows": "\"${PLUGIN_ROOT}/delta-read.exe\" reset"
+      }]
+    }],
+    "PreCompact": [{
+      "hooks": [{
+        "type": "command",
+        "command": "\"${PLUGIN_ROOT}/delta-read\" reset",
+        "commandWindows": "\"${PLUGIN_ROOT}/delta-read.exe\" reset"
+      }]
+    }]
+  }
+}

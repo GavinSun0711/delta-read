@@ -1,0 +1,6 @@
+{
+  "name": "delta-read",
+  "version": "1.0.0",
+  "description": "Native incremental reads and repeated log folding for Codex.",
+  "hooks": "./hooks/hooks.json"
+}

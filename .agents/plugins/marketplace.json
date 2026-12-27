@@ -1,0 +1,10 @@
+{
+  "name": "delta-local",
+  "interface": {"displayName": "Delta Local"},
+  "plugins": [{
+    "name": "delta-read",
+    "source": {"source": "local", "path": "./plugins/delta-read"},
+    "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+    "category": "Developer Tools"
+  }]
+}
