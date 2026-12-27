@@ -1,56 +1,95 @@
-# Delta Read 1.0.0
+<div align="center">
 
-Windows x64 的 Codex 本地插件。一个 425 KiB 的 Rust 可执行文件，运行时无需 Python、网络、后台服务或 API 密钥。
+# Delta Read
 
-## 安装与卸载
+**Show Codex what changed since the last read.**
 
-将 ZIP 解压到固定位置，在包含本文件和 .agents 的目录中打开 PowerShell。安装会为当前用户注册本地插件目录。
+[![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](https://github.com/GavinSun0711/delta-read/releases/latest)
+[![Rust](https://img.shields.io/badge/Rust-425_KiB-b45309)](https://github.com/GavinSun0711/delta-read/tree/main/src)
+[![Latest release](https://img.shields.io/github/v/release/GavinSun0711/delta-read?color=15803d)](https://github.com/GavinSun0711/delta-read/releases/latest)
 
-```powershell
-codex plugin marketplace add (Get-Location).Path
-codex plugin add delta-read@delta-local
+[English](README.md) · [简体中文](README.zh-CN.md) · [Download for Windows x64](https://github.com/GavinSun0711/delta-read/releases/download/v1.0.0/delta-read-1.0.0-windows-x64.zip)
+
+</div>
+
+Change one setting in a file that Codex has already read. On the next read, Delta can return just two lines.
+
+```text
+[Delta after line 41: remove 1, insert 1 | full: Get-Content -Raw]
+timeout_ms = 5000
 ```
 
-重启 Codex，在 /hooks 检查并信任 Delta Read 的 PreToolUse、SessionStart 和 PreCompact 三个钩子，再开新会话。卸载用 `codex plugin remove delta-read@delta-local`。
+The first 41 lines stay in place. Replace line 42 with the new setting. Read it again without editing and Codex gets `[Delta unchanged | full: Get-Content -Raw]`.
 
-## 快速验证
+In a [five-read benchmark](#benchmarks), this cut tool output from **3,185 to 747 tokens**. Delta runs locally as a single Rust executable. It needs no API key, Python runtime or background service.
 
-让 Codex 在本目录依次单独运行两次 `Get-Content README.md`。第一次返回全文，第二次应出现 Delta unchanged。普通 PowerShell 终端里的 Get-Content 不受影响。
+## Try it in PowerShell
 
-也可在 PowerShell 直接试用。以下会话键仅供演示，重复读取时使用相同的 32 位十六进制字符串。
+Extract the [release ZIP](https://github.com/GavinSun0711/delta-read/releases/latest) and open PowerShell beside this README. The following demo works before you install the plugin.
 
 ```powershell
 $delta = (Resolve-Path .\plugins\delta-read\delta-read.exe).Path
-$session = 'a' * 32
+$session = [guid]::NewGuid().ToString('N')
 & $delta read $session README.md
 & $delta read $session README.md
 & $delta read $session README.md --full
 & $delta stats
 ```
 
-在目标项目内运行 `& $delta stats` 查看当前目录累计的调用次数、输入、输出和节省字节数。用 `& $delta run cargo test` 折叠非交互式命令的标准输出。标准错误直接透传，程序退出码保留。
+The second read should say `unchanged`. The third forces a full refresh. `stats` counts **bytes** in the current directory across sessions.
 
-## 读取规则
+## Install for Codex
 
-- Windows PowerShell 下仅匹配独立的 cat、Get-Content 或 Get-Content -LiteralPath 及单个相对路径。支持常见代码和文本扩展名。绝对路径、管道、组合命令及其他参数会绕过插件。
-- 普通文件限制为 8 KiB 以内的 UTF-8 文本。第一次输出全文。此后用公共前后缀定位变更，after line N 表示保留前 N 行，再删除指定行数并插入后附行。差异不比原文短时输出全文。连续压缩四次或间隔十分钟后重新给出全文。
-- .log 文件流式处理，合并连续且完全相同的 UTF-8 整行，标记数字表示首行以外的次数。超过 64 KiB 的单行直接透传。需要精确原文时使用 `Get-Content -Raw README.md` 或直接调用 read 加 --full。
-- 差异基于同一目录和会话上一次经 Delta 读取的文件。-Raw 绕过缓存，--full 会更新基准。并发读取同一文件、输出截断或切换目录后，若缺失历史内容请强制读取全文。
-- 当前目录 .delta-read 保存路径与行的指纹、时间和计数。SessionStart 和 PreCompact 清空当前目录该会话的基准。stats.json 跨会话累计，可在停用后删除。缓存不可写时普通读文件回退到全文。
+Keep the extracted folder in a permanent location. Run these commands there with a Codex CLI that supports plugins and hooks.
 
-## 对照测试
+```powershell
+codex plugin marketplace add (Get-Location).Path
+codex plugin add delta-read@delta-local
+```
 
-Windows x64，RTK 1.4.0，tiktoken 0.14.0，o200k_base。表中为标准输出 Token 数。代码样本为本项目 src/main.rs，五次读取顺序为原文、原文、修改一个常量、保持修改、恢复原文。日志分别用 100 条重复警告加一条不同错误、100 条编号不同的记录。
+Restart Codex. Review and trust **PreToolUse**, **SessionStart** and **PreCompact** in `/hooks`. In a new session, ask Codex to run `Get-Content README.md` twice as separate commands in this folder.
 
-| 场景 | 原文 | Delta | RTK read 或 log | RTK read aggressive |
-| --- | ---: | ---: | ---: | ---: |
-| 首次读取 | 637 | 637 | 637 | 245 |
-| 五次读改 | 3185 | 747 | 3185 | 1225 |
-| 重复警告 | 807 | 26 | 63 | — |
-| 不同编号 | 600 | 600 | 34 | — |
+- **Read the original** with `Get-Content -Raw README.md`. This bypasses Delta. The CLI flag `--full` also refreshes the baseline.
+- **Fold logs** by reading a `.log` file or running `& $delta run cargo test`. Only consecutive identical UTF-8 lines are folded. The repeat count excludes the first line. The runner passes through stderr and the child’s exit code.
+- **Uninstall** with `codex plugin remove delta-read@delta-local`.
 
-RTK 激进读取和日志摘要会改变保留的信息量。Delta 首次提供完整代码，保留不同编号的各行。五次读改测试中 Delta 进程耗时中位数约 15 ms，包含启动时间。测试未覆盖整场模型消耗和编程成功率。
+## Benchmarks
 
-## 从源码复测
+Standard output tokens measured on Windows x64 with `tiktoken 0.14.0`, `o200k_base` and [RTK 1.4.0](https://github.com/rtk-ai/rtk/releases/tag/v1.4.0).
 
-源码目录使用 Rust 1.89+。运行 `cargo build --release --locked` 后，将 target/release/delta-read.exe 复制到 plugins/delta-read。运行 `python test_delta.py -v` 执行回归测试。对照测试另需 tiktoken 和 RTK，运行 `python benchmark.py 路径\rtk.exe`。
+| Input | Raw | Delta | RTK read / log | RTK aggressive |
+| :-- | --: | --: | --: | --: |
+| First read | 637 | 637 | 637 | **245** |
+| Five reads with edits | 3,185 | **747** | 3,185 | 1,225 |
+| Repeated warnings | 807 | **26** | 63 | — |
+| Distinct log lines | 600 | 600 | **34** | — |
+
+The five reads use [main.rs](src/main.rs) twice, change one constant, read the edited file twice, then restore the original. Median Delta process time was about 15 ms including startup. The log samples contain 100 identical warnings followed by one error, or 100 individually numbered events. Delta keeps all distinct lines. RTK can summarize them further.
+
+These figures cover tool output only. End-to-end model usage and coding accuracy remain unmeasured.
+
+<details>
+<summary>Reproduce the tests</summary>
+
+From the source checkout, use Rust 1.89+, Python 3.10+ and RTK 1.4.0 on PATH. The last two commands are only needed for the [benchmark](benchmark.py).
+
+```powershell
+cargo build --release --locked
+python test_delta.py -v
+python -m pip install tiktoken==0.14.0
+python benchmark.py (Get-Command rtk.exe).Source
+```
+
+To test your build in Codex, copy `target/release/delta-read.exe` into `plugins/delta-read` before installation.
+
+</details>
+
+## When does Delta return the full file?
+
+The hook recognizes standalone `cat`, `Get-Content` and `Get-Content -LiteralPath` commands with a single relative [supported path](src/hook.rs). Pipes, absolute paths and extra options bypass the hook.
+
+Ordinary UTF-8 files up to 8 KiB use a per-session baseline. Delta refreshes it after four compressed reads or ten idle minutes, and sends the original whenever a diff would be longer. Logs stream separately. Lines over 64 KiB pass through.
+
+The local `.delta-read/` directory stores path and line fingerprints, timestamps and counters. Session start and pre-compaction clear the current session’s baseline in that directory. If an earlier output was truncated or reads overlapped, request the full file. Remove the cache after use to clear the counters.
+
+**Found a case where Delta hid something important?** [Open an issue](https://github.com/GavinSun0711/delta-read/issues/new) with the command, a small sanitized sample and the output you expected. If Delta helps your workflow, a star helps other Codex users find it.
