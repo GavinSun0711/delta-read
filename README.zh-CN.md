@@ -1,8 +1,6 @@
 <div align="center">
 
-# Delta Read
-
-**让 Codex 再次读文件时，只看改动的部分。**
+# Delta Read · 轻量级 Codex Token 节省工具
 
 [![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](https://github.com/GavinSun0711/delta-read/releases/latest)
 [![Rust](https://img.shields.io/badge/Rust-425_KiB-b45309)](https://github.com/GavinSun0711/delta-read/tree/main/src)
@@ -12,16 +10,37 @@
 
 </div>
 
-假设 Codex 已经读过一份配置文件，你刚改了第 42 行的超时时间。再次读取时，Delta 只需返回两行。
+Delta Read 是给 **Windows 上用 Codex 写代码、调 Bug 的人**做的本地插件。它自动精简 Codex 读到的文件和日志，减少重复内容占用的上下文。装好后，照常让 Codex 查代码、改文件、跑测试就行。
+
+| Codex 在做什么 | Delta 让它看到什么 |
+| --- | --- |
+| 第一次读一份代码 | 完整文件 |
+| 刚改了一行，又读同一份代码 | 改动位置和新的那一行 |
+| 文件没变，又读了一次 | 一条“文件未变化”的提示 |
+| 读到连续 100 条相同警告，最后出现一个新错误 | 第一条警告、重复 99 次的计数和完整的新错误 |
+
+## 能省多少 Token？
+
+下表按各模型的分词器统计**工具返回给模型的文本**。每格依次是原始 Token 数、使用 Delta 后的 Token 数和节省比例。
+
+| 模型 | 同一文件读 5 次，期间修改并恢复一行 | 100 条相同警告 + 1 条新错误 |
+| --- | ---: | ---: |
+| GPT-6.3 Astra | 3,185 → 747（**76.5%**） | 807 → 26（**96.8%**） |
+| GPT-5 | 3,185 → 747（**76.5%**） | 807 → 26（**96.8%**） |
+| DeepSeek V3 | 3,375 → 785（**76.7%**） | 907 → 27（**97.0%**） |
+
+GPT-6.x 和 GPT-5.x 在 [OpenAI 分词工具](https://developers.openai.com/api/docs/tokenizer) 中属于同一组，这里统一用 `o200k_base` 计数。DeepSeek 一行使用 [DeepSeek V3 官方分词器](https://huggingface.co/deepseek-ai/DeepSeek-V3/blob/main/tokenizer.json) 对相同文本离线计数。[查看样本和复测步骤](#对照测试)
+
+## 改一行代码，Codex 会看到什么？
+
+比如把配置文件第 42 行的超时时间改为 5 秒。Codex 再次执行 `Get-Content config.toml` 时，Delta 可以只返回这两行。
 
 ```text
 [Delta after line 41: remove 1, insert 1 | full: Get-Content -Raw]
 timeout_ms = 5000
 ```
 
-第一行告诉 Codex 保留前 41 行，用下面的内容替换第 42 行。如果接下来文件没有变化，再读一次就只会收到 `[Delta unchanged | full: Get-Content -Raw]`。
-
-在[五次读改测试](#对照测试)中，工具输出从 **3,185 个 Token 降至 747 个**。Delta 是一个 425 KiB 的 Rust 可执行文件，完全在本地运行，无需 API 密钥、Python 环境或后台服务。
+意思是保留前 41 行，用下面的新值替换第 42 行。这个过程只改变发给 Codex 的读取结果，文件内容由你和 Codex 的编辑操作决定。
 
 ## 先试用
 
@@ -66,17 +85,17 @@ codex plugin add delta-read@delta-local
 
 五次读改使用 [main.rs](src/main.rs)，先读原文两次，改一个常量后再读两次，最后恢复原文再读一次。Delta 进程耗时中位数约 15 毫秒，包含启动时间。日志样本分别为 100 条相同警告加一条不同错误，以及 100 条编号不同的记录。Delta 会保留每个不同编号，RTK 可以进一步摘要。
 
-测试只统计工具输出。整场对话的模型用量和编程成功率仍待实测。
-
 <details>
 <summary>复现测试</summary>
 
-在源码目录中使用 Rust 1.89+、Python 3.10+，并将 RTK 1.4.0 加入 PATH。最后两条命令用于[对照测试](benchmark.py)。
+在源码目录中使用 Rust 1.89+ 和 Python 3.10+。先运行双分词器测试。最后一条命令可选，用于和已加入 PATH 的 RTK 1.4.0 对比。
 
 ```powershell
 cargo build --release --locked
 python test_delta.py -v
-python -m pip install tiktoken==0.14.0
+python -m pip install tiktoken==0.14.0 tokenizers==0.22.2
+Invoke-WebRequest https://huggingface.co/deepseek-ai/DeepSeek-V3/resolve/main/tokenizer.json -OutFile target/deepseek-v3.json
+python benchmark.py --deepseek target/deepseek-v3.json
 python benchmark.py (Get-Command rtk.exe).Source
 ```
 
@@ -92,4 +111,4 @@ python benchmark.py (Get-Command rtk.exe).Source
 
 当前目录的 `.delta-read/` 存放路径与行的指纹、时间和计数。会话启动及上下文压缩前，插件会清空当前目录内该会话的基准。若上次输出被截断，或同一文件被并发读取，请强制读取全文。停用后可删除缓存目录清零统计。
 
-**遇到关键信息丢失的情况？** 欢迎附上命令、脱敏的小样本和预期输出，[提交 Issue](https://github.com/GavinSun0711/delta-read/issues/new)。如果 Delta 帮你节省了上下文，欢迎点个 Star，让更多 Codex 用户找到它。
+**想让 Delta 支持更多命令？** 欢迎附上命令、脱敏样本和预期输出，[提交 Issue](https://github.com/GavinSun0711/delta-read/issues/new)。如果 Delta 帮你节省了上下文，欢迎点个 Star，让更多 Codex 用户找到它。
