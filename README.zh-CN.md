@@ -6,7 +6,7 @@
 [![Rust](https://img.shields.io/badge/Rust-425_KiB-b45309)](https://github.com/GavinSun0711/delta-read/tree/main/src)
 [![Latest release](https://img.shields.io/github/v/release/GavinSun0711/delta-read?color=15803d)](https://github.com/GavinSun0711/delta-read/releases/latest)
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [下载 Windows x64 版](https://github.com/GavinSun0711/delta-read/releases/download/v1.0.0/delta-read-1.0.0-windows-x64.zip)
+[English](README.md) · [简体中文](README.zh-CN.md) · [插件下载](https://github.com/GavinSun0711/delta-read/releases/download/v1.0.0/delta-read-1.0.0-windows-x64.zip) · [Skill 下载](https://github.com/GavinSun0711/delta-read/releases/download/v1.0.0/delta-read-skill-windows-x64.zip)
 
 </div>
 
@@ -70,7 +70,11 @@ $session = [guid]::NewGuid().ToString('N')
 
 第二次读取应显示 `unchanged`，第三次强制读取全文并刷新缓存。`stats` 按当前目录跨会话累计，单位是**字节**。
 
-## 接入 Codex
+## 安装独立 Skill
+
+将 Skill 包解压到 `%USERPROFILE%\.codex\skills`，确认 `delta-read` 下有 [SKILL.md](skills/delta-read/SKILL.md)。新开会话，输入“用 $delta-read 调试并统计节省的字节数”。
+
+## 安装自动插件
 
 把解压后的文件夹放在固定位置。使用支持插件和钩子的 Codex CLI，在该目录执行以下命令。
 

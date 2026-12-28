@@ -6,7 +6,7 @@
 [![Rust](https://img.shields.io/badge/Rust-425_KiB-b45309)](https://github.com/GavinSun0711/delta-read/tree/main/src)
 [![Latest release](https://img.shields.io/github/v/release/GavinSun0711/delta-read?color=15803d)](https://github.com/GavinSun0711/delta-read/releases/latest)
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Download for Windows x64](https://github.com/GavinSun0711/delta-read/releases/download/v1.0.0/delta-read-1.0.0-windows-x64.zip)
+[English](README.md) · [简体中文](README.zh-CN.md) · [Plugin ZIP](https://github.com/GavinSun0711/delta-read/releases/download/v1.0.0/delta-read-1.0.0-windows-x64.zip) · [Skill ZIP](https://github.com/GavinSun0711/delta-read/releases/download/v1.0.0/delta-read-skill-windows-x64.zip)
 
 </div>
 
@@ -70,7 +70,11 @@ $session = [guid]::NewGuid().ToString('N')
 
 The second read should say `unchanged`. The third forces a full refresh. `stats` counts **bytes** in the current directory across sessions.
 
-## Install for Codex
+## Install the Codex Skill
+
+Extract the Skill ZIP into `%USERPROFILE%\.codex\skills` so [SKILL.md](skills/delta-read/SKILL.md) sits inside `delta-read`. Start a new chat and try “Use $delta-read to debug this test and report bytes saved.” The Skill works independently of hooks.
+
+## Install the automatic plugin
 
 Keep the extracted folder in a permanent location. Run these commands there with a Codex CLI that supports plugins and hooks.
 

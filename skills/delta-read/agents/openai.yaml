@@ -1,0 +1,4 @@
+interface:
+  display_name: "Delta Read"
+  short_description: "增量读取代码，折叠重复日志，减少 Codex 上下文占用"
+  default_prompt: "使用 $delta-read 在本次调试中增量读取文件、合并重复日志，并汇报节省的字节数。"
